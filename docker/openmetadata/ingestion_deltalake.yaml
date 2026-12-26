@@ -1,0 +1,19 @@
+# Ingestion des métadonnées du lakehouse dans OpenMetadata :
+#   metadata ingest -c docker/openmetadata/ingestion_deltalake.yaml
+source:
+  type: deltalake
+  serviceName: ais_lakehouse
+  serviceConnection:
+    config:
+      type: DeltaLake
+      configSource:
+        connection:
+          metastoreFilePath: /opt/ais/lake
+  sourceConfig:
+    config: {type: DatabaseMetadata}
+sink: {type: metadata-rest, config: {}}
+workflowConfig:
+  openMetadataServerConfig:
+    hostPort: http://openmetadata:8585/api
+    authProvider: openmetadata
+    securityConfig: {jwtToken: "${OM_JWT_TOKEN}"}
