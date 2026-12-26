@@ -1,0 +1,5 @@
+# Les fichiers lus dans les conteneurs Linux doivent garder des fins de ligne LF, même sous Windows.
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.parquet binary

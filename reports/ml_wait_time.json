@@ -1,0 +1,73 @@
+{
+ "run_id": "11599c48f9ff45e8aced4455bae10414",
+ "best_params": {
+  "maxDepth": 2,
+  "maxIter": 50,
+  "stepSize": 0.05
+ },
+ "test": {
+  "log_mae": 0.8050400955640843,
+  "log_rmse": 1.1363169987404524,
+  "log_r2": 0.39281240886209257,
+  "mae_hours": 19.578858217270174,
+  "median_ae_hours": 3.3671478864654043
+ },
+ "baseline": {
+  "log_mae": 0.8623938423891182,
+  "log_rmse": 1.2672299161810705,
+  "log_r2": 0.24484741335543492,
+  "mae_hours": 24.162218246869394,
+  "median_ae_hours": 4.08
+ },
+ "per_site": {
+  "TANGER_MED": {
+   "model": {
+    "log_mae": 0.5447641854551978,
+    "log_rmse": 0.7405243965505464,
+    "log_r2": 0.304859545138094,
+    "mae_hours": 4.210726547931879,
+    "median_ae_hours": 1.048292898717897
+   },
+   "baseline": {
+    "log_mae": 0.5010788648623216,
+    "log_rmse": 0.7056663059046182,
+    "log_r2": 0.3687628004122594,
+    "mae_hours": 4.074198250728868,
+    "median_ae_hours": 0.82
+   }
+  },
+  "CASABLANCA": {
+   "model": {
+    "log_mae": 1.2183486009684716,
+    "log_rmse": 1.5718837849355158,
+    "log_r2": -0.18182131205240193,
+    "mae_hours": 43.98288211811758,
+    "median_ae_hours": 35.00947577203282
+   },
+   "baseline": {
+    "log_mae": 1.4361486446654692,
+    "log_rmse": 1.8344444680774903,
+    "log_r2": -0.6096078759874315,
+    "mae_hours": 56.06124999999999,
+    "median_ae_hours": 54.77000000000004
+   }
+  }
+ },
+ "feature_importance": {
+  "length_m": 0.0844,
+  "beam_m": 0.0344,
+  "draught_m": 0.126,
+  "arrival_hour": 0.0344,
+  "arrival_dow": 0.0282,
+  "queue_at_arrival": 0.1091,
+  "month_num": 0.0014,
+  "ship_type": 0.0194,
+  "recent_median_wait_7d": 0.155,
+  "recent_berthings_7d": 0.129,
+  "recent_berthings_1d": 0.0401,
+  "site (one-hot)": 0.2385,
+  "cat\u00e9gorie (one-hot)": 0.0
+ },
+ "n_train": 818,
+ "n_test": 559
+}

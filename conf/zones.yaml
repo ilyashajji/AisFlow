@@ -1,0 +1,7 @@
+# Zones portuaires (bbox lat_min, lat_max, lon_min, lon_max), calibrées empiriquement
+# sur les positions des cargos/tankers à l'arrêt (mai-oct. 2026).
+zones:
+  TM_PORT:   {site: TANGER_MED, kind: PORT,  bbox: [35.85, 35.905, -5.545, -5.47]}
+  TM_ANCH:   {site: TANGER_MED, kind: ANCH,  bbox: [35.86, 35.94, -5.63, -5.545]}
+  CASA_PORT: {site: CASABLANCA, kind: PORT,  bbox: [33.595, 33.625, -7.625, -7.58]}
+  CASA_ANCH: {site: CASABLANCA, kind: ANCH,  bbox: [33.63, 33.72, -7.66, -7.50]}

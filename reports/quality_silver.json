@@ -1,0 +1,181 @@
+{
+ "gate_passed": true,
+ "checks": [
+  {
+   "expectation": "expect_table_row_count_to_be_between",
+   "kwargs": {
+    "min_value": 1000000
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": null,
+   "observed": 5884375
+  },
+  {
+   "expectation": "expect_column_values_to_not_be_null",
+   "kwargs": {
+    "column": "mmsi_hash",
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_not_be_null",
+   "kwargs": {
+    "column": "ts",
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_value_lengths_to_equal",
+   "kwargs": {
+    "column": "mmsi_hash",
+    "mostly": 1,
+    "value": 64.0
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_between",
+   "kwargs": {
+    "column": "lat",
+    "min_value": 33.0,
+    "max_value": 36.5,
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_between",
+   "kwargs": {
+    "column": "lon",
+    "min_value": -10.0,
+    "max_value": -5.0,
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_compound_columns_to_be_unique",
+   "kwargs": {
+    "column_list": [
+     "mmsi_hash",
+     "ts"
+    ],
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_not_be_in_set",
+   "kwargs": {
+    "column": "ship_type",
+    "mostly": 1
+   },
+   "blocking": true,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_between",
+   "kwargs": {
+    "column": "sog",
+    "min_value": 0.0,
+    "max_value": 50.0,
+    "mostly": 0.999
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.0009702197019961675,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_between",
+   "kwargs": {
+    "column": "cog",
+    "min_value": 0.0,
+    "max_value": 360.0,
+    "mostly": 1
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_in_set",
+   "kwargs": {
+    "column": "navstat",
+    "mostly": 1
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_not_be_null",
+   "kwargs": {
+    "column": "sog",
+    "mostly": 0.99
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.1600339883165162,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_not_be_null",
+   "kwargs": {
+    "column": "ship_type",
+    "mostly": 0.9
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 3.5218353690918747,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_in_set",
+   "kwargs": {
+    "column": "is_jump",
+    "mostly": 0.99
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.022330323951141793,
+   "observed": null
+  },
+  {
+   "expectation": "expect_column_values_to_be_in_set",
+   "kwargs": {
+    "column": "zone",
+    "mostly": 1
+   },
+   "blocking": false,
+   "success": true,
+   "unexpected_percent": 0.0,
+   "observed": null
+  }
+ ]
+}

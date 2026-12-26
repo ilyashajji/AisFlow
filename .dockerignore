@@ -1,0 +1,9 @@
+.git
+.env
+lake
+landing
+mlruns
+mlflow.db
+mlflow-server
+reports
+__pycache__

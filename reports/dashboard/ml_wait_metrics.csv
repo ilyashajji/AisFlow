@@ -1,0 +1,7 @@
+modele,perimetre,mae_heures,erreur_mediane_heures,r2_log
+GBT (Spark MLlib),Global,19.579,3.542,0.393
+Référence (médiane site x catégorie),Global,24.162,4.1,0.245
+GBT (Spark MLlib),TANGER_MED,4.211,1.048,0.305
+Référence (médiane site x catégorie),TANGER_MED,4.074,0.82,0.369
+GBT (Spark MLlib),CASABLANCA,43.983,35.009,-0.182
+Référence (médiane site x catégorie),CASABLANCA,56.061,54.77,-0.61

@@ -1,0 +1,271 @@
+{
+ "title": "AIS - Supervision temps réel des ports",
+ "uid": "ais-live",
+ "refresh": "1m",
+ "time": {
+  "from": "now-24h",
+  "to": "now"
+ },
+ "templating": {
+  "list": [
+   {
+    "name": "site",
+    "type": "custom",
+    "query": "CASABLANCA,TANGER_MED",
+    "current": {
+     "text": "CASABLANCA",
+     "value": "CASABLANCA"
+    },
+    "includeAll": false,
+    "options": [
+     {
+      "text": "CASABLANCA",
+      "value": "CASABLANCA",
+      "selected": true
+     },
+     {
+      "text": "TANGER_MED",
+      "value": "TANGER_MED",
+      "selected": false
+     }
+    ]
+   }
+  ]
+ },
+ "panels": [
+  {
+   "id": 1,
+   "title": "Navires à l'arrêt au mouillage (fenêtre 15 min)",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT window_end AS time, n_stopped AS \"navires à l'arrêt\" FROM ais_gold.live_port_status WHERE site='$site' AND zone LIKE '%ANCH' AND window_end <= now() AND $__timeFilter(window_end) ORDER BY 1",
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "title": "Navires dans le port",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT window_end AS time, n_vessels AS \"navires au port\" FROM ais_gold.live_port_status WHERE site='$site' AND zone LIKE '%PORT' AND window_end <= now() AND $__timeFilter(window_end) ORDER BY 1",
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "title": "File d'attente actuelle",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 6,
+    "h": 6
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT n_stopped AS value FROM ais_gold.live_port_status WHERE site='$site' AND zone LIKE '%ANCH' AND window_end <= now() ORDER BY window_end DESC LIMIT 1",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "title": "Attente médiane, 7 derniers jours de l'historique (h)",
+   "type": "stat",
+   "gridPos": {
+    "x": 6,
+    "y": 8,
+    "w": 6,
+    "h": 6
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY wait_hours) AS value FROM ais_gold.anchorage_episodes WHERE site='$site' AND entered_port AND t_port_entry > (SELECT max(t_port_entry) FROM ais_gold.anchorage_episodes) - interval '7 days'",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 1
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 5,
+   "title": "Dernières alertes d'anomalies",
+   "type": "table",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 10
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT event_date, ship_category, anomaly_score, top_feature FROM ais_gold.vessel_anomalies ORDER BY event_date DESC, anomaly_score DESC LIMIT 20",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "title": "Fraîcheur des données (min depuis le dernier message)",
+   "type": "stat",
+   "gridPos": {
+    "x": 0,
+    "y": 14,
+    "w": 12,
+    "h": 4
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT EXTRACT(EPOCH FROM now()-max(updated_at))/60 AS value FROM ais_gold.live_port_status",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "decimals": 1
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 7,
+   "title": "Densité du trafic cargo et tanker (historique)",
+   "type": "geomap",
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 24,
+    "h": 14
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code",
+     "rawSql": "SELECT round((floor(cell_lat/0.03)*0.03+0.015)::numeric,3)::float AS latitude, round((floor(cell_lon/0.03)*0.03+0.015)::numeric,3)::float AS longitude, sum(n_messages)::float AS messages FROM ais_gold.density_grid WHERE ship_category IN ('cargo','tanker') GROUP BY 1,2 ORDER BY 3 DESC LIMIT 6000"
+    }
+   ],
+   "options": {
+    "view": {
+     "id": "coords",
+     "lat": 34.9,
+     "lon": -7.0,
+     "zoom": 7
+    },
+    "basemap": {
+     "type": "osm-standard",
+     "name": "Fond de carte"
+    },
+    "layers": [
+     {
+      "type": "markers",
+      "name": "Densité",
+      "location": {
+       "mode": "coords",
+       "latitude": "latitude",
+       "longitude": "longitude"
+      },
+      "tooltip": true,
+      "config": {
+       "showLegend": true,
+       "style": {
+        "color": {
+         "field": "messages",
+         "fixed": "dark-green"
+        },
+        "opacity": 0.6,
+        "size": {
+         "fixed": 4,
+         "min": 2,
+         "max": 15
+        },
+        "symbol": {
+         "fixed": "img/icons/marker/circle.svg",
+         "mode": "fixed"
+        }
+       }
+      }
+     }
+    ]
+   },
+   "fieldConfig": {
+    "defaults": {
+     "color": {
+      "mode": "continuous-BlYlRd"
+     },
+     "max": 3000,
+     "min": 0
+    },
+    "overrides": []
+   }
+  }
+ ],
+ "schemaVersion": 39
+}

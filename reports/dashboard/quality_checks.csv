@@ -1,0 +1,16 @@
+attente,colonne,bloquante,reussie,pct_inattendu
+expect_table_row_count_to_be_between,,oui,oui,
+expect_column_values_to_not_be_null,mmsi_hash,oui,oui,0.0
+expect_column_values_to_not_be_null,ts,oui,oui,0.0
+expect_column_value_lengths_to_equal,mmsi_hash,oui,oui,0.0
+expect_column_values_to_be_between,lat,oui,oui,0.0
+expect_column_values_to_be_between,lon,oui,oui,0.0
+expect_compound_columns_to_be_unique,"['mmsi_hash', 'ts']",oui,oui,0.0
+expect_column_values_to_not_be_in_set,ship_type,oui,oui,0.0
+expect_column_values_to_be_between,sog,non,oui,0.001
+expect_column_values_to_be_between,cog,non,oui,0.0
+expect_column_values_to_be_in_set,navstat,non,oui,0.0
+expect_column_values_to_not_be_null,sog,non,oui,0.16
+expect_column_values_to_not_be_null,ship_type,non,oui,3.522
+expect_column_values_to_be_in_set,is_jump,non,oui,0.022
+expect_column_values_to_be_in_set,zone,non,oui,0.0

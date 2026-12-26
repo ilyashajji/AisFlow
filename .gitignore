@@ -1,0 +1,11 @@
+.env
+lake/
+landing/
+mlruns/
+mlflow.db
+mlflow-server/
+__pycache__/
+*.pyc
+.venv/
+spark-warehouse/
+metastore_db/

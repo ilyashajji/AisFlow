@@ -1,0 +1,86 @@
+{
+ "run_id": "67e68425236546088061f2c35320acc6",
+ "k": 3,
+ "silhouette": {
+  "3": 0.47751338893768924,
+  "4": 0.3671673755118255,
+  "5": 0.3946023489220754,
+  "6": 0.41076767132801,
+  "7": 0.4219112682582166,
+  "8": 0.40775132168612194,
+  "9": 0.3932190296757994,
+  "10": 0.3942001547304372
+ },
+ "silhouette_final": 0.40273076857830337,
+ "inertia": 710820.0145562442,
+ "threshold_p99": 4.5585349595962645,
+ "n_vessel_days": 89939,
+ "n_anomalies": 942,
+ "n_vessels_flagged": 347,
+ "top_features": {
+  "sog_std": 341,
+  "n_jumps": 174,
+  "turn_mean_deg": 107,
+  "n_gaps_2h": 102,
+  "max_gap_h": 89,
+  "lat_span": 56,
+  "share_in_port_zones": 45,
+  "sog_mean": 16,
+  "sog_max": 6,
+  "n_msgs": 6
+ },
+ "anomalies_by_category": {
+  "tug": 165,
+  "service": 85,
+  "other": 315,
+  "fishing": 5,
+  "tanker": 75,
+  "unknown": 70,
+  "cargo": 215,
+  "passenger": 12
+ },
+ "rules_among_anomalies": {
+  "rule_ais_gap": 638,
+  "rule_position_jump": 174,
+  "rule_stopped_offzone": 399,
+  "rule_speed_gt30": 251
+ },
+ "rules_overall": {
+  "rule_ais_gap": 31941,
+  "rule_position_jump": 174,
+  "rule_stopped_offzone": 22032,
+  "rule_speed_gt30": 358
+ },
+ "cluster_profiles": [
+  {
+   "cluster": 0,
+   "n": 38640,
+   "sog_mean": 11.82,
+   "dist_nm": 133.18,
+   "max_gap_h": 1.78,
+   "share_stopped_offzone": 0.01,
+   "share_in_port_zones": 0.01,
+   "n_jumps": 0.0
+  },
+  {
+   "cluster": 1,
+   "n": 25779,
+   "sog_mean": 0.26,
+   "dist_nm": 3.52,
+   "max_gap_h": 1.84,
+   "share_stopped_offzone": 0.58,
+   "share_in_port_zones": 0.38,
+   "n_jumps": 0.0
+  },
+  {
+   "cluster": 2,
+   "n": 25520,
+   "sog_mean": 4.63,
+   "dist_nm": 53.86,
+   "max_gap_h": 4.19,
+   "share_stopped_offzone": 0.29,
+   "share_in_port_zones": 0.17,
+   "n_jumps": 0.05
+  }
+ ]
+}
