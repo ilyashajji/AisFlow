@@ -32,6 +32,6 @@ pytest tests
 ```
 
 ## Résultats clés
-Silver 5,88 M lignes (5,7 % rejetées), 15/15 règles qualité OK. 1 607 épisodes de mouillage. Attente médiane Casablanca 54 h, Tanger Med 1,7 h. GBT : MAE 19,6 h contre 24,2 h pour la base de référence (−19 %). KMeans k=3 : 945 navire-jours anormaux (1 %). Réconciliation du 15 octobre : 1 087 fenêtres comparées, écart de 2,9 %, jamais plus d'un navire.
+Silver 5,88 M lignes (5,7 % rejetées), 15/15 règles qualité OK. 1 607 épisodes de mouillage. Attente médiane Casablanca 54 h, Tanger Med 1,7 h. GBT : MAE 19,6 h contre 24,2 h pour la base de référence (−19 %). KMeans k=3 : 945 navire-jours anormaux (1 %). Réconciliation du 15 octobre : 1 087 fenêtres comparées, écart de 2,1 %, deux navires au plus.
 
 Livrables : `docs/fiche_contribution.md`, rapports dans `reports/`.
