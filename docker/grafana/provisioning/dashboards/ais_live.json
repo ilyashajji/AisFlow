@@ -190,12 +190,147 @@
    }
   },
   {
+   "id": 8,
+   "title": "Réconciliation dans Gold : navires au port, batch et temps réel",
+   "type": "timeseries",
+   "gridPos": {
+    "x": 0,
+    "y": 18,
+    "w": 16,
+    "h": 9
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT live_window_end AS time, n_vessels_batch AS \"batch (exact)\", n_vessels_live AS \"temps réel\" FROM ais_gold.port_status_reconciled WHERE site='$site' AND zone LIKE '%PORT' AND $__timeFilter(live_window_end) ORDER BY 1",
+     "format": "time_series",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "title": "Écart batch / temps réel",
+   "description": "Somme des écarts divisée par le nombre de navires comptés par le batch, sur toutes les fenêtres du site.",
+   "type": "stat",
+   "gridPos": {
+    "x": 16,
+    "y": 18,
+    "w": 4,
+    "h": 9
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT sum(abs(diff_vessels))::float / nullif(sum(n_vessels_batch), 0) AS value FROM ais_gold.port_status_reconciled WHERE site='$site' AND source='batch'",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "unit": "percentunit",
+     "decimals": 1,
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       },
+       {
+        "color": "orange",
+        "value": 0.05
+       },
+       {
+        "color": "red",
+        "value": 0.1
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 10,
+   "title": "Fenêtres comparées",
+   "type": "stat",
+   "gridPos": {
+    "x": 20,
+    "y": 18,
+    "w": 4,
+    "h": 9
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT count(*) AS value FROM ais_gold.port_status_reconciled WHERE site='$site' AND source='batch'",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ],
+   "fieldConfig": {
+    "defaults": {
+     "thresholds": {
+      "mode": "absolute",
+      "steps": [
+       {
+        "color": "green",
+        "value": null
+       }
+      ]
+     }
+    },
+    "overrides": []
+   }
+  },
+  {
+   "id": 11,
+   "title": "Valeur retenue par fenêtre (le batch remplace le temps réel dès qu'il existe)",
+   "type": "table",
+   "gridPos": {
+    "x": 0,
+    "y": 27,
+    "w": 24,
+    "h": 6
+   },
+   "datasource": {
+    "type": "grafana-postgresql-datasource",
+    "uid": "ais_gold"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "rawSql": "SELECT live_window_end AS \"fin de fenêtre\", zone, n_vessels_live AS \"temps réel\", n_vessels_batch AS \"batch\", diff_vessels AS \"écart\", n_vessels AS \"valeur retenue\", source FROM ais_gold.port_status_reconciled WHERE site='$site' ORDER BY live_window_end DESC, zone LIMIT 100",
+     "format": "table",
+     "rawQuery": true,
+     "editorMode": "code"
+    }
+   ]
+  },
+  {
    "id": 7,
    "title": "Densité du trafic cargo et tanker (historique)",
    "type": "geomap",
    "gridPos": {
     "x": 0,
-    "y": 18,
+    "y": 33,
     "w": 24,
     "h": 14
    },

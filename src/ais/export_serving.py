@@ -13,6 +13,13 @@ from ais.common import GOLD, PKG_POSTGRES, REPORTS, spark
 TABLES = ["traffic_daily", "port_daily_kpi", "wait_cube", "anchorage_episodes", "vessel_anomalies"]
 
 
+def to_postgres(df, table, truncate=False):
+    """Remplace le contenu de ais_gold.<table>. `truncate` garde la définition existante de la table."""
+    (df.write.format("jdbc").option("url", os.environ["AIS_PG_URL"]).option("dbtable", f"ais_gold.{table}")
+       .option("user", os.environ.get("AIS_PG_USER", "ais")).option("password", os.environ["AIS_PG_PASSWORD"])
+       .option("driver", "org.postgresql.Driver").option("truncate", str(truncate).lower()).mode("overwrite").save())
+
+
 def run():
     pg = os.environ.get("AIS_PG_URL")  # ex. jdbc:postgresql://postgres:5432/ais
     s = spark("ais-export", packages=[PKG_POSTGRES] if pg else None)
@@ -30,9 +37,7 @@ def run():
         if t == "vessel_anomalies":
             df = df.where("is_anomaly")
         if pg and t != "live_port_status":  # cette table-là est écrite en continu par la couche speed
-            (df.write.format("jdbc").option("url", pg).option("dbtable", f"ais_gold.{t}")
-               .option("user", os.environ.get("AIS_PG_USER", "ais")).option("password", os.environ["AIS_PG_PASSWORD"])
-               .option("driver", "org.postgresql.Driver").mode("overwrite").save())
+            to_postgres(df, t)
         df.toPandas().to_csv(out / f"{t}.csv", index=False)
         print(f"[serving] {t}: {df.count():,} lignes")
 

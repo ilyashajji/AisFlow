@@ -6,6 +6,7 @@
 | bronze.ais_positions | Bronze | Ingestion | `PII.Indirect` (MMSI, nom, indicatif) | 90 jours |
 | bronze.ais_stream | Bronze | Ingestion | `PII.Indirect` | 7 jours |
 | silver.ais_positions | Silver | Data engineering | `Pseudonymisé` | 2 ans |
+| gold.port_status_reconciled | Gold | Analytique | `Agrégé` | 2 ans |
 | gold.* | Gold | Analytique | `Agrégé`, `Non personnel` sauf anomalies (`Pseudonymisé`) | 2 ans |
 
 Lignage : NiFi provenance -> `_source_file` (bronze) -> Delta history (`DESCRIBE HISTORY`) -> OpenMetadata (ingestion Delta Lake).

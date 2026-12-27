@@ -55,6 +55,9 @@ TABLES = {
                               "Pseudonymise", ["gold.vessel_day_features"]),
     "gold.live_port_status": ("Navires présents et à l'arrêt par zone, fenêtres glissantes de 15 min (couche speed).",
                               "analytique", "Agrege", ["bronze.ais_stream"]),
+    "gold.port_status_reconciled": ("Réconciliation Lambda : fenêtres de 15 min du batch et du temps réel, écart entre "
+                                    "les deux et valeur retenue.", "analytique", "Agrege",
+                                    ["silver.ais_positions", "gold.live_port_status"]),
 }
 SERVED = ["traffic_daily", "anchorage_episodes", "port_daily_kpi", "wait_cube", "vessel_anomalies"]
 TYPES = {"long": "BIGINT", "integer": "INT", "double": "DOUBLE", "float": "FLOAT", "string": "STRING",

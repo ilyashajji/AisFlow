@@ -1,6 +1,7 @@
 """DAG Airflow : couche batch de l'architecture Lambda (exécution quotidienne à 02:00 UTC).
 
 landing (NiFi) -> bronze -> silver -> porte qualité GE -> gold -> [ML attente, ML anomalies] -> rafraîchissement Superset
+gold -> réconciliation : les fenêtres du temps réel sont comparées à celles du batch, qui les remplacent.
 Le modèle d'attente est ré-entraîné le lundi, au premier passage (aucun modèle enregistré) et à chaque
 lancement manuel ; les autres jours seule la détection d'anomalies tourne.
 Source : AIS_BATCH_SRC (fichier historique, en local) ou, si la variable est vide, le fichier du jour déposé par NiFi.
@@ -47,6 +48,9 @@ with DAG(
     export = BashOperator(task_id="export_serving", bash_command=ENV + "python -m ais.export_serving",
                           trigger_rule="none_failed")
 
+    reconcile = BashOperator(task_id="reconcile_lambda", bash_command=ENV + "python -m ais.reconcile")
+
     bronze >> silver >> quality >> gold
     gold >> weekly >> ml_wait >> export
     gold >> ml_anom >> export
+    gold >> reconcile

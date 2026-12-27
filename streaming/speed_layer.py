@@ -1,12 +1,12 @@
 """Couche speed - consommateur : Kafka `ais.raw` -> Spark Structured Streaming.
 
 Trois sorties :
-1. Delta `lake/bronze/ais_stream` (append, checkpoint => exactly-once) : fusionné en batch la nuit.
+1. Delta `lake/bronze/ais_stream` (append, checkpoint => exactly-once) : trace des positions reçues.
 2. Delta `lake/gold/live_port_status` : navires au mouillage / au port par site, fenêtres de 15 min
-   glissantes (watermark 30 min), écrites une fois la fenêtre close.
+   glissantes (watermark 30 min), écrites une fois la fenêtre close. Le batch les compare aux siennes (`ais.reconcile`).
 3. PostgreSQL `ais_gold.live_port_status` (si AIS_PG_URL est défini) : mêmes fenêtres, mises à jour à chaque
    micro-lot par foreachBatch, y compris la fenêtre en cours. C'est ce que lit Grafana.
-Les règles de nettoyage et la pseudonymisation sont les mêmes que la couche batch (ais.common).
+Les règles de nettoyage, la pseudonymisation et les fenêtres sont celles de la couche batch (ais.rules).
 """
 import os
 import time
@@ -14,7 +14,8 @@ import time
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, LongType, StringType, StructField, StructType
 
-from ais.common import LAKE, PKG_KAFKA, SALT, spark, zone_col, zones
+from ais.common import LAKE, PKG_KAFKA, spark
+from ais.rules import add_zone, clean_positions, port_status, pseudonymise
 
 SCHEMA = StructType([StructField("MMSI", LongType()), StructField("TSTAMP", StringType()),
                      StructField("LATITUDE", DoubleType()), StructField("LONGITUDE", DoubleType()),
@@ -49,28 +50,17 @@ def run():
            .option("kafka.bootstrap.servers", os.environ.get("KAFKA_BOOTSTRAP", "localhost:9092"))
            .option("subscribe", "ais.raw").option("startingOffsets", os.environ.get("AIS_STARTING_OFFSETS", "latest")).load())
     msg = raw.select(F.from_json(F.col("value").cast("string"), SCHEMA).alias("m"), "timestamp").select("m.*")
-    zmap = F.create_map(*[x for k, v in zones().items() for x in (F.lit(k), F.lit(v["site"]))])
-    clean = (msg.where(F.col("MMSI").between(100000000, 999999999))
-               .where(~F.coalesce(F.col("TYPE").isin(36, 37), F.lit(False)))
-               .select(F.sha2(F.concat(F.lit(SALT), F.col("MMSI").cast("string")), 256).alias("mmsi_hash"),
-                       # ISO (rejeu) ou "2026-12-25 10:00:00.123 +0000 UTC" (aisstream) : toujours en UTC
-                       F.try_to_timestamp(F.regexp_replace(F.substring("TSTAMP", 1, 19), "T", " ")).alias("ts"), F.col("LATITUDE").alias("lat"),
-                       F.col("LONGITUDE").alias("lon"), F.when(F.col("SOG") < 102.3, F.col("SOG")).alias("sog"),
-                       F.col("NAVSTAT").cast("int").alias("navstat"))
-               .where(F.col("ts").isNotNull())
-               .withColumn("zone", zone_col()).withColumn("site", zmap[F.col("zone")])
-               .withColumn("event_date", F.to_date("ts")))
+    # ISO (rejeu) ou "2026-12-25 10:00:00.123 +0000 UTC" (aisstream) : toujours en UTC
+    ts = F.try_to_timestamp(F.regexp_replace(F.substring("TSTAMP", 1, 19), "T", " "))
+    clean = (pseudonymise(add_zone(clean_positions(msg, ts)))
+             .select("mmsi_hash", "ts", "lat", "lon", "sog", "navstat", "zone", "site",
+                     F.to_date("ts").alias("event_date")))
 
     q1 = (clean.writeStream.format("delta").outputMode("append").trigger(processingTime=TRIGGER)
           .option("checkpointLocation", str(LAKE / "_checkpoints" / "ais_stream"))
           .partitionBy("event_date").start(str(LAKE / "bronze" / "ais_stream")))
 
-    live = (clean.where(F.col("zone").isNotNull()).withWatermark("ts", "30 minutes")
-            .groupBy(F.window("ts", "15 minutes", "5 minutes"), "site", "zone")
-            .agg(F.approx_count_distinct("mmsi_hash").alias("n_vessels"),
-                 F.approx_count_distinct(F.when(F.col("sog") < 1, F.col("mmsi_hash"))).alias("n_stopped"))
-            .select(F.col("window.start").alias("window_start"), F.col("window.end").alias("window_end"),
-                    "site", "zone", "n_vessels", "n_stopped"))
+    live = port_status(clean.withWatermark("ts", "30 minutes"), F.approx_count_distinct)
     q2 = (live.writeStream.format("delta").outputMode("append").trigger(processingTime=TRIGGER)
           .option("checkpointLocation", str(LAKE / "_checkpoints" / "live_port_status"))
           .start(str(LAKE / "gold" / "live_port_status")))

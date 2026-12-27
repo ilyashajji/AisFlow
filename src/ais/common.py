@@ -12,6 +12,7 @@ LAKE = Path(os.environ.get("AIS_LAKE", ROOT / "lake"))
 BRONZE = str(LAKE / "bronze" / "ais_positions")
 SILVER = str(LAKE / "silver" / "ais_positions")
 GOLD = LAKE / "gold"
+REPLAY_INFO = LAKE / "_replay.json"  # journée rejouée et décalage appliqué (absent si le flux est réel)
 REPORTS = Path(os.environ.get("AIS_REPORTS", ROOT / "reports"))
 
 # Sel de pseudonymisation (RGPD) : à fournir via variable d'environnement / secret Airflow.

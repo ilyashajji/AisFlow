@@ -8,8 +8,9 @@
     batch       Airflow : Bronze, Silver, Great Expectations, Gold, cube, MLlib, MLflow, publication
     dashboards  Superset (tableau de bord métier) et Grafana
     tempsreel   NiFi, Kafka, Spark Streaming et rejeu d'une journée dans Grafana
+    reconcilier compare le batch et le temps réel dans Gold (à lancer après tempsreel)
     catalogue   OpenMetadata : tables, étiquettes RGPD, lignage, glossaire
-    tout        les six étapes à la suite
+    tout        toutes les étapes à la suite
     tests       tests unitaires des règles métier
     etat        conteneurs, mémoire utilisée et adresses
     acces       adresses et mots de passe
@@ -20,7 +21,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('menu', 'verifier', 'installer', 'batch', 'dashboards', 'tempsreel', 'catalogue', 'tout',
+    [ValidateSet('menu', 'verifier', 'installer', 'batch', 'dashboards', 'tempsreel', 'reconcilier', 'catalogue', 'tout',
         'tests', 'etat', 'acces', 'arreter', 'supprimer')]
     [string]$Action = 'menu',
     # Journée historique à rejouer à l'étape « tempsreel »
@@ -282,6 +283,29 @@ function Start-TempsReel {
     Open-Page $url
 }
 
+# Compare les deux chemins de l'architecture Lambda dans Gold. NiFi, Kafka et Spark Streaming sont arrêtés avant,
+# pour laisser la mémoire au calcul : leurs résultats sont déjà dans le lac et dans PostgreSQL.
+function Start-Reconciliation {
+    Test-Installation
+    Write-Titre 'Réconciliation du batch et du temps réel dans Gold'
+    $actifs = [string](Get-Docker @('compose', 'ps', '--services', '--status', 'running')) -split "`n"
+    if ($actifs -contains 'speed-layer') {
+        # Rejeu terminé = plus aucune fenêtre modifiée depuis 45 s. Avec le flux réel, qui ne finit pas, on continue après 5 min.
+        Write-Host 'Attente de la fin du rejeu...'
+        $sql = "SELECT coalesce(max(updated_at) < now() - interval '45 seconds', false) FROM ais_gold.live_port_status"
+        for ($i = 0; $i -lt 30; $i++) {
+            if (([string](Get-Docker @('compose', 'exec', '-T', 'postgres', 'psql', '-U', 'ais', '-d', 'ais', '-tAc', $sql))).Trim() -eq 't') { break }
+            Start-Sleep -Seconds 10
+        }
+    }
+    Stop-Autres @()
+    Invoke-Docker @('compose', '--profile', 'viz', 'up', '-d', '--wait', '--wait-timeout', '300', 'postgres', 'grafana')
+    Invoke-Docker @('compose', 'run', '--rm', '-T', 'tools', 'python', '-W', 'ignore', '-m', 'ais.reconcile') 'La réconciliation a échoué.'
+    $url = "http://localhost:$(Get-Port 'PORT_GRAFANA' 3000)/d/ais-live"
+    Write-Ok "Grafana : $url (panneaux « Réconciliation », en bas de page)"
+    Open-Page $url
+}
+
 function Start-Catalogue {
     Test-Installation
     Write-Titre 'Gouvernance : OpenMetadata'
@@ -341,8 +365,9 @@ function Invoke-Action([string]$Nom) {
         'batch' { Start-Batch }
         'dashboards' { Start-Dashboard }
         'tempsreel' { Start-TempsReel }
+        'reconcilier' { Start-Reconciliation }
         'catalogue' { Start-Catalogue }
-        'tout' { Install-Plateforme; Start-Batch; Start-TempsReel; Start-Catalogue; Start-Dashboard; Show-Acces }
+        'tout' { Install-Plateforme; Start-Batch; Start-TempsReel; Start-Reconciliation; Start-Catalogue; Start-Dashboard; Show-Acces }
         'tests' { Invoke-Test }
         'etat' { Show-Etat }
         'acces' { Show-Acces }
@@ -357,6 +382,7 @@ function Show-Menu {
         '3' = @('batch', 'Lancer la chaîne batch dans Airflow'); '4' = @('dashboards', 'Ouvrir Superset et Grafana')
         '5' = @('tempsreel', 'Lancer le temps réel NiFi et Kafka'); '6' = @('catalogue', 'Ouvrir le catalogue OpenMetadata')
         '7' = @('acces', 'Adresses et mots de passe'); '8' = @('etat', 'État et mémoire'); '9' = @('arreter', 'Tout arrêter')
+        '10' = @('reconcilier', 'Comparer le batch et le temps réel dans Gold (après 5)')
     }
     while ($true) {
         Write-Titre 'Plateforme AIS'

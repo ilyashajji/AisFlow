@@ -10,6 +10,11 @@ CREATE TABLE ais_gold.live_port_status (
   window_start timestamp, window_end timestamp, site text, zone text,
   n_vessels int, n_stopped int, updated_at timestamptz DEFAULT now(),
   PRIMARY KEY (window_start, zone));
+-- réconciliation batch / temps réel, remplie par ais.reconcile (même définition que PG_DDL dans reconcile.py)
+CREATE TABLE ais_gold.port_status_reconciled (
+  window_start timestamp, window_end timestamp, live_window_end timestamp, site text, zone text,
+  n_vessels_batch bigint, n_vessels_live bigint, n_stopped_batch bigint, n_stopped_live bigint,
+  diff_vessels bigint, diff_stopped bigint, n_vessels bigint, n_stopped bigint, source text);
 -- rôle en lecture seule pour les outils de visualisation (moindre privilège, RGPD)
 CREATE ROLE bi_reader LOGIN PASSWORD :'bi_pwd';
 GRANT USAGE ON SCHEMA ais_gold TO bi_reader;
